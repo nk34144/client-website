@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Dynamic shadow tint color channel base for light/dark theme adaptation */
+  --shadow-tint: 46, 35, 29;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --shadow-tint: 0, 0, 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme {
+  /* --- Strict Luxury Brand Color Palette --- */
+  --color-espresso: #2E231D;
+  --color-amber: #D49B41;
+  --color-ivory: #FAF7F2;
+  --color-cream: #FFFDFB;
+  --color-charcoal: #2B2B2B;
+
+  /* --- Premium Typography Stacks --- */
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+
+  --tracking-editorial: 0.05em;
+  --tracking-luxury: 0.1em;
+
+  /* --- Luxury Shadow Tokens (Adaptive via CSS Variables) --- */
+  --shadow-premium-sm: 0 2px 8px -1px rgba(var(--shadow-tint), 0.04), 0 1px 3px 0 rgba(var(--shadow-tint), 0.02);
+  --shadow-premium-md: 0 12px 24px -4px rgba(var(--shadow-tint), 0.06), 0 4px 12px -2px rgba(var(--shadow-tint), 0.03);
+  --shadow-premium-lg: 0 24px 48px -8px rgba(var(--shadow-tint), 0.08), 0 8px 24px -4px rgba(var(--shadow-tint), 0.04);
+  --shadow-premium-xl: 0 32px 64px -12px rgba(var(--shadow-tint), 0.12), 0 16px 32px -6px rgba(var(--shadow-tint), 0.06);
+
+  /* --- Custom Brand Layout Overlays --- */
+  --background-image-cinematic-overlay: linear-gradient(to bottom, rgba(46, 35, 29, 0.35), rgba(46, 35, 29, 0.85));
+
+  /* --- Performance-Optimized Animation Bindings --- */
+  --animate-fade-in-up: fade-in-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-subtle-glow: subtle-glow 4s ease-in-out infinite alternate;
+}
+
+/* --- Native CSS Keyframes (Root level for absolute specification compliance) --- */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Compositor-friendly luxury ambient glow animation.
+  Designed to be applied directly to blurred background layers or absolute pseudo-elements.
+*/
+@keyframes subtle-glow {
+  from {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 0.80;
+    transform: scale(1.03);
+  }
+}
+
+/* --- Production Base Styles & Global Resets --- */
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color-scheme: light;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: var(--color-espresso);
+    color: var(--color-ivory);
+  }
+
+  /* Responsive layout constraints to prevent layout overflow and improve rendering consistency */
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Core layout reset for vector elements protecting icon library layout bindings */
+  svg {
+    display: block;
+  }
+
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 4px;
+  }
+
+  /* --- Fully-Supported Dark Mode System Integration --- */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-ivory: #1E1714;     /* Deepened espresso canvas */
+      --color-charcoal: #FAF7F2;  /* High-contrast ivory text */
+      --color-cream: #2E231D;     /* Rich espresso element background containers */
+    }
+    html {
+      background-color: var(--color-ivory);
+      color: var(--color-charcoal);
+      color-scheme: dark;         /* Adapts native browser scrolls and UI controls smoothly */
+    }
+  }
+}
+
+/* --- Global Premium Layout Utilities --- */
+@layer utilities {
+  .luxury-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.5rem, 5vw, 5rem);
+  }
+}
+
+/* --- Accessibility Override Guardrail --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: scroll !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
 }
