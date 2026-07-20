@@ -1,9 +1,19 @@
-export default function Home() {
+import React from "react";
+
+import Hero from "../components/sections/Hero";
+import FeaturedProducts from "../components/sections/FeaturedProducts";
+import BrandStory from "../components/sections/BrandStory";
+import FarmersMarketInfo from "../components/sections/FarmersMarketInfo";
+import ContactSection from "../components/sections/ContactSection";
+
+export default function HomePage() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-white">
-      <h1 className="text-5xl font-bold">
-        Nathan Aaron Artisanal Candles
-      </h1>
+    <main className="flex-1 flex flex-col">
+      <Hero />
+      <FeaturedProducts />
+      <BrandStory />
+      <FarmersMarketInfo />
+      <ContactSection />
     </main>
   );
 }
