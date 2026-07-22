@@ -23,8 +23,62 @@ export function normalizeSearchTerm(value: string): string {
 }
 
 export function createProductSearchIndex(product: Product): string {
+  const variantSearchTerms = product.variants.flatMap((variant) => [
+    variant.id,
+    variant.sku,
+    variant.title,
+    variant.size,
+    variant.volume,
+    variant.weight,
+    variant.price.toString(),
+    variant.compareAtPrice?.toString(),
+    variant.options.map((option) => `${option.name} ${option.value}`),
+    variant.images?.map((image) => `${image.alt} ${image.src}`),
+    variant.inventory
+      ? [
+          variant.inventory.sku,
+          variant.inventory.locationName,
+          variant.inventory.warehouseName,
+          variant.inventory.status,
+        ]
+      : [],
+  ]);
+
   return normalizeSearchTerm(
-    [product.name, product.description, product.category, product.scentProfile]
+    [
+      product.name,
+      product.description,
+      product.shortDescription,
+      product.category,
+      product.brand,
+      product.scentProfile,
+      product.fragrance,
+      product.burnTime,
+      product.waxType,
+      product.wickType,
+      product.container,
+      product.material,
+      product.dimensions,
+      product.tags?.join(" "),
+      product.collections?.join(" "),
+      product.season,
+      product.price?.toString(),
+      product.compareAtPrice?.toString(),
+      product.salePrice?.toString(),
+      product.image,
+      product.images.map((image) => `${image.alt} ${image.src} ${image.cdnUrl ?? ""}`),
+      product.inventory?.map((inventory) =>
+        [
+          inventory.sku,
+          inventory.locationName,
+          inventory.warehouseName,
+          inventory.status,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      ),
+      variantSearchTerms,
+    ]
       .filter(Boolean)
       .join(" "),
   );
@@ -82,7 +136,17 @@ export function limitProducts(products: readonly Product[], limit?: number): Pro
 }
 
 export function cloneProducts(products: readonly Product[]): Product[] {
-  return products.map((product) => ({ ...product }));
+  return products.map((product) => ({
+    ...product,
+    variants: product.variants.map((variant) => ({
+      ...variant,
+      options: variant.options.map((option) => ({ ...option })),
+      images: variant.images?.map((image) => ({ ...image })),
+      inventory: variant.inventory ? { ...variant.inventory } : undefined,
+    })),
+    images: product.images.map((image) => ({ ...image })),
+    inventory: product.inventory?.map((inventory) => ({ ...inventory })),
+  }));
 }
 
 export function getUniqueProductCategories(products: readonly Product[]): string[] {

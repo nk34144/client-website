@@ -1,8 +1,11 @@
 export type {
   CurrencyCode,
+  InventoryStatus,
+  ProductAttribute,
   Product,
   ProductImage,
   ProductInventory,
+  ProductSeason,
   ProductSeo,
   ProductStatus,
   ProductVariant,
