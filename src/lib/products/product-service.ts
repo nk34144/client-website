@@ -1,4 +1,4 @@
-import { mockProducts, type Product } from "@/data/products";
+import type { Product } from "@/data/products";
 
 import {
   cloneProducts,
@@ -10,25 +10,23 @@ import {
   type ProductCatalogAdapter,
   type ProductCatalogQuery,
 } from "./product-utils";
-
-class MockProductCatalogAdapter implements ProductCatalogAdapter {
-  async listProducts(): Promise<readonly Product[]> {
-    return mockProducts;
-  }
-}
-
-const defaultCatalogAdapter = new MockProductCatalogAdapter();
+import { mockProductRepository } from "./product-repository";
 
 async function resolveProducts(
-  adapter: ProductCatalogAdapter = defaultCatalogAdapter,
+  adapter?: ProductCatalogAdapter,
 ): Promise<Product[]> {
-  const products = await adapter.listProducts();
+  if (adapter) {
+    const products = await adapter.listProducts();
+    return cloneProducts(products);
+  }
+
+  const products = await mockProductRepository.getAllProducts();
   return cloneProducts(products);
 }
 
 export async function getProducts(
   query: ProductCatalogQuery = {},
-  adapter: ProductCatalogAdapter = defaultCatalogAdapter,
+  adapter?: ProductCatalogAdapter,
 ): Promise<Product[]> {
   const products = await resolveProducts(adapter);
 
@@ -45,7 +43,7 @@ export async function getProducts(
 
 export async function getProductById(
   id: string,
-  adapter: ProductCatalogAdapter = defaultCatalogAdapter,
+  adapter?: ProductCatalogAdapter,
 ): Promise<Product | undefined> {
   const products = await resolveProducts(adapter);
   return products.find((product) => product.id === id);
@@ -53,20 +51,20 @@ export async function getProductById(
 
 export async function getProductsByCategory(
   category: string,
-  adapter: ProductCatalogAdapter = defaultCatalogAdapter,
+  adapter?: ProductCatalogAdapter,
 ): Promise<Product[]> {
   return getProducts({ category }, adapter);
 }
 
 export async function searchProducts(
   search: string,
-  adapter: ProductCatalogAdapter = defaultCatalogAdapter,
+  adapter?: ProductCatalogAdapter,
 ): Promise<Product[]> {
   return getProducts({ search }, adapter);
 }
 
 export async function getProductCategories(
-  adapter: ProductCatalogAdapter = defaultCatalogAdapter,
+  adapter?: ProductCatalogAdapter,
 ): Promise<string[]> {
   const products = await resolveProducts(adapter);
   return getUniqueProductCategories(products);
