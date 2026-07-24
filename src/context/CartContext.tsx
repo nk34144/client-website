@@ -8,7 +8,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types/commerce";
+import type { ProductVariant } from "@/types/commerce";
+import { mockProducts } from "@/data/products";
 
 /* ==========================================================================
    Constants
@@ -20,17 +22,23 @@ export const CART_STORAGE_KEY = "nathan_aaron_cart";
    Types
    ========================================================================== */
 
-export interface CartItem extends Product {
+export interface CartItem extends Omit<Product, "id"> {
+  id: string;
+  productId: string;
+  variantId: string;
+  variant: ProductVariant;
   quantity: number;
+  price: number;
+  image: string;
 }
 
 export interface CartContextType {
   cart: CartItem[];
   isHydrated: boolean;
 
-  addItem: (product: Product, quantity?: number) => void;
-  removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addItem: (product: Product, variant: ProductVariant, quantity?: number) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
 
   itemCount: number;
@@ -71,8 +79,44 @@ export function CartProvider({ children }: CartProviderProps) {
         const parsed = JSON.parse(storedCart);
 
         if (Array.isArray(parsed)) {
+          // Reconstruct cart items using the current product catalog. Invalid legacy entries are discarded.
+          // Reconstruct cart items using the current product catalog.
+          // Invalid legacy entries are discarded.
+          const migrated: CartItem[] = (parsed as unknown[]).reduce<CartItem[]>((acc, raw) => {
+            // Ensure the raw entry is an object.
+            if (typeof raw !== "object" || raw === null) return acc;
+            const rawItem = raw as Record<string, unknown>;
+
+            const productId = (rawItem.productId as string | undefined) ??
+              (typeof rawItem.id === "string" ? rawItem.id.split("_")[0] : undefined);
+            const variantId = (rawItem.variantId as string | undefined) ?? "";
+
+            // If we cannot determine a productId, skip this entry.
+            if (!productId) return acc;
+
+            // Find matching product and variant from the static mock catalog.
+            const product = mockProducts.find((p: Product) => p.id === productId);
+            const variant = product?.variants.find((v: ProductVariant) => v.id === variantId);
+
+            if (product && variant) {
+              // Build a CartItem using the current product data.
+              const cartItem: CartItem = {
+                ...product,
+                id: `${product.id}_${variant.id}`,
+                productId: product.id,
+                variantId: variant.id,
+                variant,
+                price: variant.price,
+                image: product.image ?? "",
+                quantity: typeof rawItem.quantity === "number" ? rawItem.quantity : 1,
+              };
+              acc.push(cartItem);
+            }
+            // If we cannot reconstruct a valid variant, skip this entry.
+            return acc;
+          }, []);
           // eslint-disable-next-line react-hooks/set-state-in-effect
-          setCart(parsed);
+          setCart(migrated);
         }
       }
     } catch (error) {
@@ -100,17 +144,19 @@ export function CartProvider({ children }: CartProviderProps) {
      ------------------------------------------------------------------------ */
 
   const addItem = useCallback(
-    (product: Product, quantity = 1) => {
+    (product: Product, variant: ProductVariant, quantity = 1) => {
       if (quantity <= 0) return;
+
+      const cartLineId = `${product.id}_${variant.id}`;
 
       setCart((previousCart) => {
         const existing = previousCart.find(
-          (item) => item.id === product.id
+          (item) => item.id === cartLineId
         );
 
         if (existing) {
           return previousCart.map((item) =>
-            item.id === product.id
+            item.id === cartLineId
               ? {
                   ...item,
                   quantity: item.quantity + quantity,
@@ -119,28 +165,40 @@ export function CartProvider({ children }: CartProviderProps) {
           );
         }
 
-        return [...previousCart, { ...product, quantity }];
+        return [
+          ...previousCart,
+          {
+            ...product,
+            id: cartLineId,
+            productId: product.id,
+            variantId: variant.id,
+            variant,
+            price: variant.price,
+            image: product.image ?? "",
+            quantity,
+          },
+        ];
       });
     },
     []
   );
 
-  const removeItem = useCallback((productId: string) => {
+  const removeItem = useCallback((id: string) => {
     setCart((previousCart) =>
-      previousCart.filter((item) => item.id !== productId)
+      previousCart.filter((item) => item.id !== id)
     );
   }, []);
 
   const updateQuantity = useCallback(
-    (productId: string, quantity: number) => {
+    (id: string, quantity: number) => {
       if (quantity <= 0) {
-        removeItem(productId);
+        removeItem(id);
         return;
       }
 
       setCart((previousCart) =>
         previousCart.map((item) =>
-          item.id === productId
+          item.id === id
             ? {
                 ...item,
                 quantity,

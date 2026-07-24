@@ -19,7 +19,7 @@ export function CartItem({ item, onDecrease, onIncrease, onRemove }: CartItemPro
   return (
     <article className="grid gap-5 border border-border bg-surface p-4 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-6 sm:p-6 shadow-premium-sm">
       <Link
-        href={`/shop/${item.id}`}
+        href={`/shop/${item.productId}`}
         className="group relative block aspect-4/5 overflow-hidden bg-muted/20"
         aria-label={`View details for ${item.name}`}
       >
@@ -39,7 +39,7 @@ export function CartItem({ item, onDecrease, onIncrease, onRemove }: CartItemPro
               {item.category}
             </span>
             <Link
-              href={`/shop/${item.id}`}
+              href={`/shop/${item.productId}`}
               className="block focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4"
             >
               <h2 className="font-serif text-xl sm:text-2xl text-primary font-normal leading-tight transition-colors hover:text-accent">

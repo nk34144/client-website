@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 
-import type { Product } from "@/data/products";
+import type { Product, ProductVariant } from "@/types/commerce";
 import { useCart } from "@/hooks/useCart";
 
 type AddToCartButtonProps = {
   product: Product;
+  variant: ProductVariant;
   quantity?: number;
   className?: string;
   disabled?: boolean;
@@ -24,6 +25,7 @@ function mergeClassNames(...values: Array<string | undefined>) {
 
 export function AddToCartButton({
   product,
+  variant,
   quantity = 1,
   className,
   disabled = false,
@@ -51,7 +53,7 @@ export function AddToCartButton({
       return;
     }
 
-    addItem(product, quantity);
+    addItem(product, variant, quantity);
     setIsSuccessVisible(true);
 
     if (resetTimerRef.current !== null) {

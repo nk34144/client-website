@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { mockProducts } from "@/data/products";
-import { AddToCartButton } from "@/components/cart/AddToCartButton";
+import { ProductDetailClient } from "@/components/products/ProductDetailClient";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -101,9 +101,7 @@ export default async function ProductDetailPage({
             </h1>
 
 
-            <p className="font-serif text-2xl text-primary mb-6">
-              ${product.price.toFixed(2)}
-            </p>
+            <ProductDetailClient product={product} />
 
 
 
@@ -126,21 +124,6 @@ export default async function ProductDetailPage({
             <p className="text-base leading-relaxed text-foreground/85 mb-8">
               {product.description}
             </p>
-
-
-
-            {/* REAL CART BUTTON */}
-            <AddToCartButton
-              product={product}
-              className="
-                w-full sm:w-auto
-                px-10
-                py-4
-                mb-12
-                uppercase
-                tracking-widest
-              "
-            />
 
 
 
