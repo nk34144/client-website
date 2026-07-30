@@ -30,7 +30,7 @@ export function QuantitySelector({
     >
       <button
         type="button"
-        className="flex h-10 w-10 items-center justify-center text-primary transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2abled:cursor-not-allowed disabled:text-foreground/30"
+        className="flex h-10 w-10 items-center justify-center text-primary transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:text-foreground/30"
         onClick={onDecrease}
         disabled={decreaseDisabled}
         aria-label="Decrease quantity"

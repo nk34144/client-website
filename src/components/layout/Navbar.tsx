@@ -6,6 +6,7 @@ import Link from "next/link";
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const navbarRef = useRef<HTMLElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   // Close when clicking outside
   useEffect(() => {
@@ -118,6 +119,7 @@ export default function Navbar() {
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle mobile menu"
           aria-expanded={isOpen}
+          aria-controls="mobile-menu"
           className="md:hidden flex flex-col justify-center items-center gap-1.5 w-10 h-10 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4"
         >
 
@@ -146,6 +148,8 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
+        ref={mobileMenuRef}
+        id="mobile-menu"
         className={`md:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg transition-all duration-300 overflow-hidden ${
           isOpen
             ? "max-h-96 opacity-100"

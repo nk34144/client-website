@@ -7,7 +7,7 @@ import { useCart } from "@/hooks/useCart";
 
 type AddToCartButtonProps = {
   product: Product;
-  variant: ProductVariant;
+  variant?: ProductVariant;
   quantity?: number;
   className?: string;
   disabled?: boolean;
@@ -23,6 +23,11 @@ function mergeClassNames(...values: Array<string | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
+function getDefaultVariant(product: Product): ProductVariant | undefined {
+  if (!product.variants || product.variants.length === 0) return undefined;
+  return product.variants.find((variant) => variant.isDefault) ?? product.variants[0];
+}
+
 export function AddToCartButton({
   product,
   variant,
@@ -36,6 +41,9 @@ export function AddToCartButton({
   const [isSuccessVisible, setIsSuccessVisible] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Resolve variant: use provided variant, or fall back to product's default variant
+  const resolvedVariant = variant ?? getDefaultVariant(product);
+
   useEffect(() => {
     return () => {
       if (resetTimerRef.current !== null) {
@@ -44,16 +52,16 @@ export function AddToCartButton({
     };
   }, []);
 
-  const isDisabled = disabled || isSuccessVisible;
+  const isDisabled = disabled || isSuccessVisible || !resolvedVariant;
   const defaultLabel = children ?? "Add to Cart";
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    if (isDisabled) {
+    if (isDisabled || !resolvedVariant) {
       event.preventDefault();
       return;
     }
 
-    addItem(product, variant, quantity);
+    addItem(product, resolvedVariant, quantity);
     setIsSuccessVisible(true);
 
     if (resetTimerRef.current !== null) {
